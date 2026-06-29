@@ -231,3 +231,8 @@ Each label-printing run should use the output batch CSV, not the full master reg
 Later calibration, quality inspection, shipment, and assembly status should be written back to the master registry or to the production database.
 
 QR code content may only be the complete SN. Do not include matrix data, customer information, robot number, or installation location in the QR payload.
+## 操作手册
+
+新手操作手册请下载：
+
+[SN_Generator_User_Manual_V1.0.docx](docs/SN_Generator_User_Manual_V1.0.docx)
