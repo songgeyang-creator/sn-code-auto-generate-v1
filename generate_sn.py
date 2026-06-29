@@ -25,6 +25,9 @@ VALID_TYPES = {
 CSV_FIELDS = [
     "sn",
     "display_sn",
+    "display_sn_single",
+    "display_sn_line1",
+    "display_sn_line2",
     "object_type",
     "tt",
     "iso_year",
@@ -116,9 +119,26 @@ def iso_yyww(date_str: str) -> tuple[int, int, str]:
 
 
 def display_sn(sn: str) -> str:
-    """Return the label display form of an SN with hyphen separators."""
+    """Return the two-line label display form of an SN."""
+    return f"{display_sn_line1(sn)}\n{display_sn_line2(sn)}"
+
+
+def display_sn_single(sn: str) -> str:
+    """Return the single-line label display form of an SN with hyphen separators."""
     normalized_sn = normalize_sn(sn)
     return f"{normalized_sn[:2]}-{normalized_sn[2:6]}-{normalized_sn[6:10]}-{normalized_sn[10]}"
+
+
+def display_sn_line1(sn: str) -> str:
+    """Return the first label text line: TT-YYWW."""
+    normalized_sn = normalize_sn(sn)
+    return f"{normalized_sn[:2]}-{normalized_sn[2:6]}"
+
+
+def display_sn_line2(sn: str) -> str:
+    """Return the second label text line: NNNN-C."""
+    normalized_sn = normalize_sn(sn)
+    return f"{normalized_sn[6:10]}-{normalized_sn[10]}"
 
 
 def make_batch_id(yyww: str, date_str: str, now: datetime | None = None) -> str:
@@ -206,6 +226,9 @@ def build_rows(
             row = {
                 "sn": sn,
                 "display_sn": display_sn(sn),
+                "display_sn_single": display_sn_single(sn),
+                "display_sn_line1": display_sn_line1(sn),
+                "display_sn_line2": display_sn_line2(sn),
                 "object_type": VALID_TYPES[tt],
                 "tt": tt,
                 "iso_year": iso_year,

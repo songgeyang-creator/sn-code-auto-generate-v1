@@ -151,6 +151,32 @@ The output batch CSV is for the current generation run only. Use it for label pr
 
 Formal production must use `--registry`. Test and prototype runs may omit `--registry`, but those SNs should not be treated as production SNs.
 
+## Label Display Format
+
+The QR code content must use `qr_payload`, for example:
+
+```text
+J126310003G
+```
+
+The human-readable label text uses a two-line format for LC/APC fiber pigtail flag labels:
+
+```text
+J1-2631
+0003-G
+```
+
+Display fields:
+
+- `display_sn`: two-line display text with an actual newline, such as `J1-2631\n0003-G`.
+- `display_sn_single`: the old one-line display format, such as `J1-2631-0003-G`; use it only for lookup or manual checking.
+- `display_sn_line1`: first text line, such as `J1-2631`.
+- `display_sn_line2`: second text line, such as `0003-G`.
+
+For flag label printing, bind the front QR code object to `qr_payload`. Bind the back text object to `display_sn`. If the label software does not support newline text in one field, bind two separate text boxes to `display_sn_line1` and `display_sn_line2`.
+
+The `display_sn` field contains an actual newline in CSV output. The script writes CSV files with Python standard library `csv.DictWriter`, so multiline fields are quoted correctly for Excel and label printing software.
+
 ## CSV Fields
 
 The output CSV is encoded as UTF-8 and contains these fields:
@@ -158,7 +184,10 @@ The output CSV is encoded as UTF-8 and contains these fields:
 | Field | Description |
 | --- | --- |
 | `sn` | Standard SN without hyphens, such as `J126310001N`. |
-| `display_sn` | Label display SN with hyphens, such as `J1-2631-0001-N`. |
+| `display_sn` | Two-line label display SN with an actual newline, such as `J1-2631\n0001-N`. |
+| `display_sn_single` | One-line label display SN, such as `J1-2631-0001-N`. |
+| `display_sn_line1` | First label display line, such as `J1-2631`. |
+| `display_sn_line2` | Second label display line, such as `0001-N`. |
 | `object_type` | `SENSOR` for `J1` to `J7`, `DEMODULATOR` for `DM`. |
 | `tt` | Type code, such as `J1`, `J2`, or `DM`. |
 | `iso_year` | Full ISO year, such as `2026`. |
@@ -182,10 +211,13 @@ Command:
 CSV:
 
 ```csv
-sn,display_sn,object_type,tt,iso_year,iso_week,yyww,serial_no,check_code,qr_payload,status,batch_id,created_at
-J126310001N,J1-2631-0001-N,SENSOR,J1,2026,31,2631,0001,N,J126310001N,GENERATED,PILOT-2631-001,2026-07-27T09:00:00
-J126310002K,J1-2631-0002-K,SENSOR,J1,2026,31,2631,0002,K,J126310002K,GENERATED,PILOT-2631-001,2026-07-27T09:00:00
-DM263100015,DM-2631-0001-5,DEMODULATOR,DM,2026,31,2631,0001,5,DM263100015,GENERATED,PILOT-2631-001,2026-07-27T09:00:00
+sn,display_sn,display_sn_single,display_sn_line1,display_sn_line2,object_type,tt,iso_year,iso_week,yyww,serial_no,check_code,qr_payload,status,batch_id,created_at
+J126310001N,"J1-2631
+0001-N",J1-2631-0001-N,J1-2631,0001-N,SENSOR,J1,2026,31,2631,0001,N,J126310001N,GENERATED,PILOT-2631-001,2026-07-27T09:00:00
+J126310002K,"J1-2631
+0002-K",J1-2631-0002-K,J1-2631,0002-K,SENSOR,J1,2026,31,2631,0002,K,J126310002K,GENERATED,PILOT-2631-001,2026-07-27T09:00:00
+DM263100015,"DM-2631
+0001-5",DM-2631-0001-5,DM-2631,0001-5,DEMODULATOR,DM,2026,31,2631,0001,5,DM263100015,GENERATED,PILOT-2631-001,2026-07-27T09:00:00
 ```
 
 ## Production Notes

@@ -6,6 +6,10 @@ from generate_sn import (
     CSV_FIELDS,
     build_rows,
     check_code,
+    display_sn,
+    display_sn_line1,
+    display_sn_line2,
+    display_sn_single,
     iso_yyww,
     main,
     make_sn,
@@ -55,6 +59,34 @@ def test_serial_over_9999_raises():
         make_sn("J1", "2631", 10000)
 
 
+def test_two_line_display_fields_for_flag_label():
+    sn = make_sn("J1", "2631", 3)
+
+    assert sn == "J126310003G"
+    assert display_sn(sn) == "J1-2631\n0003-G"
+    assert display_sn_single(sn) == "J1-2631-0003-G"
+    assert display_sn_line1(sn) == "J1-2631"
+    assert display_sn_line2(sn) == "0003-G"
+
+    rows = build_rows(
+        [("J1", 1)],
+        iso_year=2026,
+        iso_week=31,
+        yyww="2631",
+        start=3,
+        created_at="2026-07-27T00:00:00",
+        batch_id="TWOLINE-2631-001",
+    )
+    row = rows[0]
+    assert row["display_sn"] == "J1-2631\n0003-G"
+    assert row["display_sn_single"] == "J1-2631-0003-G"
+    assert row["display_sn_line1"] == "J1-2631"
+    assert row["display_sn_line2"] == "0003-G"
+    assert row["qr_payload"] == row["sn"]
+    assert "\n" not in row["qr_payload"]
+    assert "-" not in row["qr_payload"]
+
+
 def test_output_csv_fields_complete(tmp_path):
     output_path = tmp_path / "sn.csv"
 
@@ -77,10 +109,36 @@ def test_output_csv_fields_complete(tmp_path):
     assert fieldnames == CSV_FIELDS
     assert len(rows) == 2
     assert rows[0]["sn"] == "J126310001N"
-    assert rows[0]["display_sn"] == "J1-2631-0001-N"
+    assert rows[0]["display_sn"] == "J1-2631\n0001-N"
+    assert rows[0]["display_sn_single"] == "J1-2631-0001-N"
+    assert rows[0]["display_sn_line1"] == "J1-2631"
+    assert rows[0]["display_sn_line2"] == "0001-N"
     assert rows[0]["qr_payload"] == rows[0]["sn"]
     assert rows[0]["status"] == "GENERATED"
     assert rows[0]["batch_id"].startswith("BATCH-2631-20260727-")
+
+
+def test_csv_roundtrip_preserves_display_sn_newline(tmp_path):
+    output_path = tmp_path / "sn_twoline.csv"
+    rows = build_rows(
+        [("J1", 1)],
+        iso_year=2026,
+        iso_week=31,
+        yyww="2631",
+        start=3,
+        created_at="2026-07-27T00:00:00",
+        batch_id="TWOLINE-2631-001",
+    )
+    write_csv(rows, output_path)
+
+    fieldnames, read_rows = read_csv(output_path)
+
+    assert fieldnames == CSV_FIELDS
+    assert read_rows[0]["sn"] == "J126310003G"
+    assert read_rows[0]["display_sn"] == "J1-2631\n0003-G"
+    assert read_rows[0]["display_sn_single"] == "J1-2631-0003-G"
+    assert read_rows[0]["display_sn_line1"] == "J1-2631"
+    assert read_rows[0]["display_sn_line2"] == "0003-G"
 
 
 def test_duplicate_sn_generation_is_rejected():
