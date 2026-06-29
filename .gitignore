@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# VS Code local settings
+.vscode/
+
+# Generated SN / label CSV files
+sn_*.csv
+label_*.csv
+*_demo.csv
+
+# Logs
+*.log
